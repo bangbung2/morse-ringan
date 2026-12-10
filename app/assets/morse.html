@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0c0f16">
+<title>Morse Ringan — Aplikasi Kode Morse</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0c0f16;--card:#151b27;--card2:#1b2333;--line:#28324a;--txt:#e9eef7;--mut:#8b96ab;--grn:#34d399;--amb:#fbbf24;--red:#f87171}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding-bottom:48px}
+header{padding:22px 16px 10px;text-align:center}
+header h1{font-size:21px;letter-spacing:.5px}
+header h1 .led{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--grn);margin-right:7px;vertical-align:middle;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+header p{color:var(--mut);font-size:12px;margin-top:6px}
+nav{position:sticky;top:0;z-index:10;display:flex;gap:6px;padding:8px 12px;background:rgba(12,15,22,.93);backdrop-filter:blur(8px)}
+.tabbtn{flex:1;padding:11px 0;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:12px;font-size:13px;font-weight:600;cursor:pointer}
+.tabbtn.active{background:var(--card2);color:var(--grn);border-color:var(--grn)}
+main{max-width:560px;margin:0 auto;padding:14px}
+section{display:none}
+section.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.card h2{font-size:14px;margin-bottom:10px;color:var(--amb)}
+label{display:block;font-size:12px;color:var(--mut);margin:12px 0 6px}
+textarea{width:100%;min-height:76px;background:#0e1420;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;resize:vertical;font-family:inherit}
+textarea:focus{outline:none;border-color:var(--grn)}
+.out{min-height:54px;background:#0e1420;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:15px;word-break:break-word;line-height:1.8;white-space:pre-wrap;color:var(--grn)}
+.out.empty{color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button.act{flex:1;min-width:88px;padding:12px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:14px;font-weight:600;cursor:pointer}
+button.act.primary{background:var(--grn);color:#06281c;border-color:var(--grn)}
+button.act.warn{color:var(--amb)}
+button.act.danger{color:var(--red)}
+button.act:disabled{opacity:.38}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sliders label{margin-top:0}
+input[type=range]{width:100%;accent-color:var(--grn)}
+.val{font-family:monospace;color:var(--txt);font-size:12px;float:right}
+.lampwrap{text-align:center;padding:12px 0 2px}
+#lamp{width:112px;height:112px;border-radius:50%;margin:0 auto;background:#1c2739;border:3px solid var(--line);box-shadow:inset 0 0 18px rgba(0,0,0,.55);transition:background .07s,box-shadow .07s,border-color .07s;display:flex;align-items:center;justify-content:center}
+#lamp.on{background:radial-gradient(circle at 35% 32%,#bbf7d0,var(--grn) 62%);box-shadow:0 0 44px rgba(52,211,153,.55);border-color:var(--grn)}
+#lamp span{font-size:11px;color:var(--mut)}
+#lamp.on span{color:#06281c;font-weight:700}
+#status{text-align:center;color:var(--mut);font-size:12px;margin-top:10px}
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bigdot{padding:24px 0;border-radius:16px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:28px;font-weight:700;cursor:pointer}
+.bigdot:active{background:var(--grn);color:#06281c}
+.padrow{display:flex;gap:10px;margin-top:10px}
+.curcode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:4px;text-align:center;min-height:32px;color:var(--amb);margin:10px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.kbtn{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;color:var(--txt)}
+.kbtn .kl{display:block;font-size:18px;font-weight:700}
+.kbtn .kc{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--mut);margin-top:3px}
+.tree ul{list-style:none;padding-left:16px;margin-left:10px;border-left:1px dashed var(--line)}
+.tree li{padding:3px 0}
+.tnode{display:inline-flex;gap:8px;align-items:baseline;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:5px 10px;cursor:pointer;color:var(--txt)}
+.tnode b{color:var(--grn);font-size:15px}
+.tnode code{font-size:12px;color:var(--mut);font-family:ui-monospace,Menlo,Consolas,monospace}
+.note{font-size:12px;color:var(--mut);line-height:1.7}
+.note b{color:var(--txt)}
+.hint{font-size:12px;color:var(--mut);margin-top:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="led"></span>MORSE RINGAN</h1>
+  <p>Encode · Decode · Belajar — satu file, tanpa internet, tanpa iklan</p>
+</header>
+
+<nav>
+  <button class="tabbtn active" data-tab="encode">Encode</button>
+  <button class="tabbtn" data-tab="decode">Decode</button>
+  <button class="tabbtn" data-tab="kamus">Kamus</button>
+</nav>
+
+<main>
+
+<!-- ============ Tab: ENCODE ============ -->
+<section id="tab-encode" class="active">
+  <div class="card">
+    <h2>Teks → Kode Morse</h2>
+    <label for="txtInput">Ketik pesan (huruf, angka, tanda baca)</label>
+    <textarea id="txtInput" placeholder="Contoh: HALO DUNIA 123" autocomplete="off"></textarea>
+    <label>Hasil kode</label>
+    <div class="out empty" id="morseOut">— hasil muncul di sini —</div>
+    <div class="row">
+      <button class="act primary" id="playBtn">▶ Putar</button>
+      <button class="act danger" id="stopBtn" disabled>■ Stop</button>
+      <button class="act" id="copyMorse">⧉ Salin</button>
+      <button class="act warn" id="clearEnc">✕ Bersih</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sliders">
+      <div>
+        <label>Kecepatan <span class="val" id="wpmVal">12 WPM</span></label>
+        <input type="range" id="speed" min="5" max="30" value="12">
+      </div>
+      <div>
+        <label>Nada <span class="val" id="hzVal">600 Hz</span></label>
+        <input type="range" id="tone" min="300" max="1000" step="20" value="600">
+      </div>
+    </div>
+    <div class="lampwrap">
+      <div id="lamp"><span>LED</span></div>
+      <div id="status">Siap — lampu berkedip mengikuti nada</div>
+    </div>
+    <p class="hint">Di HP Android, getaran juga ikut berkedip saat nada berbunyi.</p>
+  </div>
+</section>
+
+<!-- ============ Tab: DECODE ============ -->
+<section id="tab-decode">
+  <div class="card">
+    <h2>Kode Morse → Teks</h2>
+    <label for="morseInput">Morse: titik <b>.</b> , garis <b>−</b> , antar-huruf spasi, antar-kata <b>/</b></label>
+    <textarea id="morseInput" placeholder=".... . .-.. --- / -.. ..- -. .. .-" autocomplete="off"></textarea>
+    <label>Hasil teks</label>
+    <div class="out empty" id="textOut">— hasil muncul di sini —</div>
+    <div class="row">
+      <button class="act" id="copyText">⧉ Salin teks</button>
+      <button class="act warn" id="clearDec">✕ Bersih</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Ketik Manual (Tap)</h2>
+    <p class="note">Tekan tombol titik / garis untuk menyusun satu huruf, lalu <b>Huruf</b> atau <b>Kata</b>.</p>
+    <div class="curcode" id="tapCur">—</div>
+    <div class="pad">
+      <button class="bigdot" id="tapDot">·</button>
+      <button class="bigdot" id="tapDash">−</button>
+    </div>
+    <div class="padrow">
+      <button class="act" id="tapLetter">Huruf (spasi)</button>
+      <button class="act" id="tapWord">Kata (/)</button>
+      <button class="act danger" id="tapBack">⌫</button>
+    </div>
+    <label>Hasil ketikan</label>
+    <div class="out empty" id="tapOut">—</div>
+  </div>
+</section>
+
+<!-- ============ Tab: KAMUS ============ -->
+<section id="tab-kamus">
+  <div class="card">
+    <h2>Alfabet — ketuk untuk memutar</h2>
+    <div class="grid" id="alphaGrid"></div>
+  </div>
+  <div class="card">
+    <h2>Angka 0–9</h2>
+    <div class="grid" id="numGrid"></div>
+  </div>
+  <div class="card tree">
+    <h2>Pohon Morse (seperti kartu di video)</h2>
+    <p class="note">Mulai dari <b>E</b> (titik) dan <b>T</b> (garis). Tiap cabang ke bawah menambah satu titik/garis.</p>
+    <div id="treeBox" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <p class="note"><b>Cara baca:</b> titik <b>.</b> = nada pendek (1 satuan), garis <b>−</b> = nada panjang (3 satuan). Jeda antar-elemen 1 satuan, antar-huruf 3 satuan, antar-kata 7 satuan.</p>
+  </div>
+</section>
+
+</main>
+
+<script>
+"use strict";
+/* ============ Data Morse ============ */
+const MORSE = {
+  A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",
+  K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",
+  U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",
+  "0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....",
+  "6":"-....","7":"--...","8":"---..","9":"----.",
+  ".":".-.-.-",",":"--..--","?":"..--..","!":"-.-.--","/":"-..-.",
+  ":":"---...","-":"-....-","(":"-.--.",")":"-.--.-","@":".--.-."
+};
+const REV = {};
+Object.keys(MORSE).forEach(k => REV[MORSE[k]] = k);
+
+/* ============ Tab switching ============ */
+document.querySelectorAll(".tabbtn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tabbtn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  };
+});
+
+/* ============ Audio ============ */
+let actx = null;
+function ensureAudio(){
+  if(!actx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(AC) actx = new AC();
+  }
+  if(actx && actx.state === "suspended") actx.resume();
+}
+function beep(ms){
+  if(window.Native && Native.beep){ try{ Native.beep(Math.round(ms), +tone.value); }catch(e){} return; }
+  ensureAudio();
+  if(!actx) return;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = "sine";
+  o.frequency.value = +tone.value;
+  const t0 = actx.currentTime, dur = ms/1000;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(0.22, t0 + 0.012);
+  g.gain.setValueAtTime(0.22, Math.max(t0 + 0.012, t0 + dur - 0.02));
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.03);
+}
+function vibrate(ms){
+  try {
+    if(window.Native && Native.vibrate){ Native.vibrate(Math.max(30, Math.round(ms))); return; }
+    if(navigator.vibrate) navigator.vibrate(Math.max(30, Math.round(ms)));
+  } catch(e){}
+}
+const lamp = document.getElementById("lamp");
+function flash(on){ lamp.classList.toggle("on", on); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ============ Settings ============ */
+const speed = document.getElementById("speed"), tone = document.getElementById("tone");
+const wpmVal = document.getElementById("wpmVal"), hzVal = document.getElementById("hzVal");
+speed.value = localStorage.getItem("morseWpm") || 12;
+tone.value  = localStorage.getItem("morseHz")  || 600;
+function syncLabels(){ wpmVal.textContent = speed.value + " WPM"; hzVal.textContent = tone.value + " Hz"; }
+speed.oninput = () => { syncLabels(); localStorage.setItem("morseWpm", speed.value); };
+tone.oninput  = () => { syncLabels(); localStorage.setItem("morseHz", tone.value); };
+syncLabels();
+
+/* ============ Encode ============ */
+const txtInput = document.getElementById("txtInput");
+const morseOut = document.getElementById("morseOut");
+function encodeText(s){
+  return s.toUpperCase().split("").map(ch => {
+    if(ch === " " || ch === "\n" || ch === "\t") return "/";
+    return MORSE[ch] || "?";
+  }).filter((v,i,a) => !(v === "/" && a[i-1] === "/")).join(" ");
+}
+function refreshEncode(){
+  const code = encodeText(txtInput.value);
+  if(!code.trim()){ morseOut.textContent = "— hasil muncul di sini —"; morseOut.classList.add("empty"); }
+  else { morseOut.textContent = code; morseOut.classList.remove("empty"); }
+}
+txtInput.oninput = refreshEncode;
+
+let playing = false, stopFlag = false;
+const playBtn = document.getElementById("playBtn"), stopBtn = document.getElementById("stopBtn");
+const statusEl = document.getElementById("status");
+
+async function playCode(code, unit){
+  for(const sym of code){
+    if(stopFlag) return;
+    if(sym === " "){ await sleep(unit * 3); continue; }
+    if(sym === "/"){ await sleep(unit * 6); continue; }
+    const dur = sym === "." ? unit : unit * 3;
+    beep(dur); flash(true); vibrate(dur);
+    await sleep(dur);
+    flash(false);
+    await sleep(unit);
+  }
+}
+playBtn.onclick = async () => {
+  const code = morseOut.textContent;
+  if(!code.trim() || morseOut.classList.contains("empty")) return;
+  ensureAudio();
+  playing = true; stopFlag = false;
+  playBtn.disabled = true; stopBtn.disabled = false;
+  statusEl.textContent = "Memutar…";
+  const unit = 1200 / (+speed.value);
+  await playCode(code, unit);
+  playing = false; stopFlag = false;
+  flash(false);
+  playBtn.disabled = false; stopBtn.disabled = true;
+  statusEl.textContent = "Siap — lampu berkedip mengikuti nada";
+};
+stopBtn.onclick = () => { stopFlag = true; };
+
+document.getElementById("copyMorse").onclick = e => {
+  const t = morseOut.classList.contains("empty") ? "" : morseOut.textContent;
+  copyText(t, e.currentTarget);
+};
+document.getElementById("clearEnc").onclick = () => { txtInput.value = ""; refreshEncode(); };
+
+/* ============ Decode ============ */
+const morseInput = document.getElementById("morseInput");
+const textOut = document.getElementById("textOut");
+function decodeMorse(s){
+  return s.trim().split("/").map(word =>
+    word.trim().split(/\s+/).filter(Boolean).map(t => REV[t] || "?").join("")
+  ).filter(Boolean).join(" ");
+}
+function refreshDecode(){
+  const t = decodeMorse(morseInput.value);
+  if(!t){ textOut.textContent = "— hasil muncul di sini —"; textOut.classList.add("empty"); }
+  else { textOut.textContent = t; textOut.classList.remove("empty"); }
+}
+morseInput.oninput = refreshDecode;
+document.getElementById("copyText").onclick = e => {
+  const t = textOut.classList.contains("empty") ? "" : textOut.textContent;
+  copyText(t, e.currentTarget);
+};
+document.getElementById("clearDec").onclick = () => { morseInput.value = ""; refreshDecode(); };
+
+/* ============ Tap pad ============ */
+let tapCur = "", tapText = "";
+const tapCurEl = document.getElementById("tapCur"), tapOutEl = document.getElementById("tapOut");
+function renderTap(){
+  tapCurEl.textContent = tapCur || "—";
+  if(!tapText){ tapOutEl.textContent = "—"; tapOutEl.classList.add("empty"); }
+  else { tapOutEl.textContent = tapText; tapOutEl.classList.remove("empty"); }
+}
+function tapBeep(dur){ ensureAudio(); beep(dur); flash(true); setTimeout(() => flash(false), dur); vibrate(dur); }
+document.getElementById("tapDot").onclick = () => { tapBeep(1200/(+speed.value)); tapCur += "."; renderTap(); };
+document.getElementById("tapDash").onclick = () => { tapBeep(3*1200/(+speed.value)); tapCur += "-"; renderTap(); };
+document.getElementById("tapLetter").onclick = () => {
+  if(tapCur){ tapText += (REV[tapCur] || "?"); tapCur = ""; }
+  tapText += " "; renderTap();
+};
+document.getElementById("tapWord").onclick = () => {
+  if(tapCur){ tapText += (REV[tapCur] || "?"); tapCur = ""; }
+  tapText += " / "; renderTap();
+};
+document.getElementById("tapBack").onclick = () => {
+  if(tapCur) tapCur = tapCur.slice(0, -1);
+  else tapText = tapText.replace(/[\s/]+$/, "").slice(0, -1);
+  renderTap();
+};
+
+/* ============ Kamus grid ============ */
+function buildGrid(el, keys){
+  keys.forEach(ch => {
+    const b = document.createElement("button");
+    b.className = "kbtn";
+    b.innerHTML = '<span class="kl">' + ch + '</span><span class="kc">' + MORSE[ch] + "</span>";
+    b.onclick = () => playOne(MORSE[ch]);
+    el.appendChild(b);
+  });
+}
+buildGrid(document.getElementById("alphaGrid"), "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""));
+buildGrid(document.getElementById("numGrid"), "0123456789".split(""));
+
+let onePlaying = false;
+async function playOne(code){
+  if(onePlaying) return;
+  ensureAudio(); onePlaying = true;
+  const unit = 1200 / (+speed.value);
+  for(const sym of code){
+    const dur = sym === "." ? unit : unit * 3;
+    beep(dur); flash(true); vibrate(dur);
+    await sleep(dur); flash(false); await sleep(unit);
+  }
+  onePlaying = false;
+}
+
+/* ============ Pohon Morse ============ */
+const TREE = [
+  {l:"E",c:".",children:[
+    {l:"I",c:"..",children:[
+      {l:"S",c:"...",children:[{l:"H",c:"...."},{l:"V",c:"...-"}]},
+      {l:"U",c:"..-",children:[{l:"F",c:"..-."}]}]},
+    {l:"A",c:".-",children:[
+      {l:"R",c:".-.",children:[{l:"L",c:".-.."}]},
+      {l:"W",c:".--",children:[{l:"P",c:".--."},{l:"J",c:".---"}]}]}]},
+  {l:"T",c:"-",children:[
+    {l:"N",c:"-.",children:[
+      {l:"D",c:"-..",children:[{l:"B",c:"-..."},{l:"X",c:"-..-"}]},
+      {l:"K",c:"-.-",children:[{l:"C",c:"-.-."},{l:"Y",c:"-.--"}]}]},
+    {l:"M",c:"--",children:[
+      {l:"G",c:"--.",children:[{l:"Z",c:"--.."},{l:"Q",c:"--.-"}]},
+      {l:"O",c:"---"}]}]}
+];
+function renderTree(nodes){
+  const ul = document.createElement("ul");
+  nodes.forEach(n => {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.className = "tnode";
+    btn.innerHTML = "<b>" + n.l + "</b><code>" + n.c + "</code>";
+    btn.onclick = () => playOne(n.c);
+    li.appendChild(btn);
+    if(n.children) li.appendChild(renderTree(n.children));
+    ul.appendChild(li);
+  });
+  return ul;
+}
+document.getElementById("treeBox").appendChild(renderTree(TREE));
+
+/* ============ Copy helper ============ */
+async function copyText(t, btn){
+  if(!t) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; }
+  catch(e){
+    const ta = document.createElement("textarea");
+    ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand("copy"); } catch(_){}
+    ta.remove();
+  }
+  const old = btn.textContent;
+  btn.textContent = ok ? "✓ Tersalin" : "Gagal menyalin";
+  setTimeout(() => btn.textContent = old, 1300);
+}
+</script>
+</body>
+</html>
